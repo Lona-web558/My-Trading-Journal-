@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>My Trade Journal</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Nunito:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;700&display=swap" rel="stylesheet">
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+
+<style>
+:root {
+  --ink:     #111318;
+  --ink2:    #2c2f38;
+  --ink3:    #5a5f6e;
+  --dim:     #9298a8;
+  --line:    #e8eaf0;
+  --line2:   #f0f2f7;
+  --bg:      #f5f6fa;
+  --surface: #ffffff;
+  --raised:  #fafbfd;
+
+  --win:     #1a7a4a;
+  --win-bg:  #e8f7ee;
+  --win-mid: #52c483;
+  --loss:    #c0352a;
+  --loss-bg: #fdecea;
+  --loss-mid:#e86058;
+  --be:      #8a6d00;
+  --be-bg:   #fdf6e0;
+  --be-mid:  #f0b429;
+
+  --auto:    #2563eb;
+  --auto-bg: #eff6ff;
+  --btc:     #d97706;
+  --btc-bg:  #fffbeb;
+  --scalp:   #7c3aed;
+  --scalp-bg:#f5f3ff;
+
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.06), 0 1px 2px rgba(0,0,0,0.04);
+  --shadow:    0 4px 16px rgba(0,0,0,0.07), 0 1px 4px rgba(0,0,0,0.05);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.10), 0 2px 8px rgba(0,0,0,0.06);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--bg);
+  color: var(--ink);
+  min-height: 100vh;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+/* TOPBAR */
+.topbar {
+  background: var(--ink);
+  color: #fff;
+  padding: 0 32px;
+  height: 60px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky; top: 0; z-index: 200;
+}
+.topbar-brand { display: flex; align-items: center; gap: 14px; }
+.brand-badge {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 22px; letter-spacing: 2px;
+  background: linear-gradient(135deg, #f0b429, #e86058);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+}
+.brand-divider { width: 1px; height: 22px; background: rgba(255,255,255,0.15); }
+.brand-sub { font-size: 12px; color: rgba(255,255,255,0.4); font-weight: 600; letter-spacing: 0.5px; }
+
+.topbar-center { display: flex; gap: 4px; background: rgba(255,255,255,0.06); border-radius: 10px; padding: 4px; }
+.topbar-tab {
+  padding: 6px 16px; border-radius: 7px; border: none;
+  background: transparent; color: rgba(255,255,255,0.45);
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s; letter-spacing: 0.2px;
+}
+.topbar-tab.active { background: rgba(255,255,255,0.12); color: #fff; }
+.topbar-tab:hover:not(.active) { color: rgba(255,255,255,0.75); }
+
+.topbar-right { font-family: 'JetBrains Mono', monospace; font-size: 12px; color: rgba(255,255,255,0.35); }
+#live-clock { color: rgba(255,255,255,0.6); }
+
+/* LAYOUT */
+.page { display: none; padding: 28px 32px; max-width: 1200px; margin: 0 auto; }
+.page.active { display: block; }
+
+/* STREAK HERO */
+.streak-hero {
+  background: var(--ink2);
+  border-radius: 20px;
+  padding: 28px 32px;
+  margin-bottom: 24px;
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr auto;
+  gap: 0;
+  align-items: center;
+  position: relative; overflow: hidden;
+}
+.streak-hero::before {
+  content: ''; position: absolute; inset: 0;
+  background: radial-gradient(ellipse at 80% 50%, rgba(240,180,41,0.08) 0%, transparent 60%);
+  pointer-events: none;
+}
+.hero-stat { padding: 0 28px; }
+.hero-stat + .hero-stat { border-left: 1px solid rgba(255,255,255,0.08); }
+.hero-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace; margin-bottom: 6px;
+}
+.hero-value {
+  font-family: 'Bebas Neue', sans-serif;
+  font-size: 52px; line-height: 1; letter-spacing: 1px; color: #fff;
+}
+.hero-value.win-color  { color: var(--win-mid); }
+.hero-value.loss-color { color: var(--loss-mid); }
+.hero-detail { font-size: 12px; color: rgba(255,255,255,0.3); margin-top: 4px; }
+
+.hero-streak-col { padding-left: 28px; border-left: 1px solid rgba(255,255,255,0.08); }
+.streak-dots-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: rgba(255,255,255,0.3); font-family: 'JetBrains Mono', monospace; margin-bottom: 10px;
+}
+.streak-dots { display: flex; gap: 5px; flex-wrap: wrap; max-width: 220px; }
+.sdot {
+  width: 22px; height: 22px; border-radius: 5px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 9px; font-weight: 900; color: #fff; flex-shrink: 0;
+  transition: transform 0.1s; cursor: default;
+}
+.sdot:hover { transform: scale(1.2); }
+.sdot.W { background: var(--win); }
+.sdot.L { background: var(--loss); }
+.sdot.B { background: var(--be); }
+.sdot.empty { background: rgba(255,255,255,0.07); }
+
+/* LOG FORM */
+.log-card {
+  background: var(--surface); border-radius: 16px;
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  overflow: hidden; margin-bottom: 24px;
+}
+.log-card-header {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 16px 22px; border-bottom: 1px solid var(--line2);
+  cursor: pointer; user-select: none;
+}
+.log-card-header-left { display: flex; align-items: center; gap: 10px; }
+.log-card-title { font-size: 15px; font-weight: 800; }
+.log-card-body { padding: 20px 22px; }
+
+/* Strategy Picker */
+.strategy-picker { display: flex; gap: 8px; margin-bottom: 18px; }
+.spick {
+  flex: 1; padding: 10px 12px; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--raised);
+  cursor: pointer; transition: all 0.15s; text-align: center;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 13px;
+}
+.spick:hover { border-color: var(--ink3); }
+.spick.active-auto  { border-color: var(--auto);  background: var(--auto-bg);  color: var(--auto); }
+.spick.active-btc   { border-color: var(--btc);   background: var(--btc-bg);   color: var(--btc); }
+.spick.active-scalp { border-color: var(--scalp); background: var(--scalp-bg); color: var(--scalp); }
+.spick-icon { font-size: 18px; margin-bottom: 2px; }
+.spick-label { font-size: 11px; }
+
+/* Result Picker */
+.result-picker { display: flex; gap: 8px; margin-bottom: 18px; }
+.rpick {
+  flex: 1; padding: 11px 8px; border-radius: 10px;
+  border: 2px solid var(--line); background: var(--raised);
+  cursor: pointer; transition: all 0.15s; text-align: center;
+  font-family: 'Nunito', sans-serif; font-weight: 900; font-size: 14px; letter-spacing: 1px;
+}
+.rpick:hover { border-color: var(--ink3); }
+.rpick.active-win  { border-color: var(--win);  background: var(--win-bg);  color: var(--win); }
+.rpick.active-loss { border-color: var(--loss); background: var(--loss-bg); color: var(--loss); }
+.rpick.active-be   { border-color: var(--be);   background: var(--be-bg);   color: var(--be); }
+
+/* Form Grid */
+.fgrid { display: grid; gap: 14px; margin-bottom: 18px; }
+.fgrid-2 { grid-template-columns: 1fr 1fr; }
+.fgrid-3 { grid-template-columns: 1fr 1fr 1fr; }
+
+.fgroup label {
+  display: block; font-size: 11px; font-weight: 800;
+  letter-spacing: 1px; text-transform: uppercase;
+  color: var(--ink3); margin-bottom: 5px;
+  font-family: 'JetBrains Mono', monospace;
+}
+.finput {
+  width: 100%; padding: 9px 12px;
+  border: 1.5px solid var(--line); border-radius: 9px;
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 600;
+  color: var(--ink); background: var(--raised); outline: none;
+  transition: border-color 0.15s, box-shadow 0.15s;
+}
+.finput:focus { border-color: var(--ink); background: #fff; box-shadow: 0 0 0 3px rgba(17,19,24,0.07); }
+.finput::placeholder { color: var(--dim); font-weight: 500; }
+textarea.finput { resize: vertical; min-height: 80px; line-height: 1.6; font-size: 13px; }
+select.finput { cursor: pointer; }
+
+/* Upload */
+.upload-zone {
+  border: 2px dashed var(--line); border-radius: 12px;
+  padding: 22px; text-align: center; cursor: pointer;
+  transition: all 0.2s; position: relative; background: var(--raised); margin-bottom: 18px;
+}
+.upload-zone:hover, .upload-zone.drag-over { border-color: var(--ink); background: var(--line2); }
+.upload-zone input[type="file"] { position: absolute; inset: 0; opacity: 0; cursor: pointer; width: 100%; height: 100%; }
+.upload-icon { font-size: 26px; color: var(--dim); margin-bottom: 6px; }
+.upload-text { font-size: 13px; font-weight: 700; color: var(--ink3); }
+.upload-sub { font-size: 11px; color: var(--dim); margin-top: 2px; }
+
+.screenshot-preview { display: grid; grid-template-columns: repeat(auto-fill, minmax(100px, 1fr)); gap: 10px; margin-bottom: 14px; }
+.screenshot-thumb {
+  position: relative; border-radius: 8px; overflow: hidden;
+  aspect-ratio: 16/9; background: var(--line2); cursor: pointer;
+  border: 2px solid transparent; transition: border-color 0.15s;
+}
+.screenshot-thumb:hover { border-color: var(--loss-mid); }
+.screenshot-thumb img { width: 100%; height: 100%; object-fit: cover; }
+.screenshot-thumb .del-img {
+  position: absolute; top: 4px; right: 4px;
+  background: rgba(0,0,0,0.6); color: #fff; border: none;
+  border-radius: 4px; width: 20px; height: 20px; font-size: 10px;
+  cursor: pointer; display: none; align-items: center; justify-content: center;
+}
+.screenshot-thumb:hover .del-img { display: flex; }
+
+/* Submit */
+.form-footer { display: flex; align-items: center; justify-content: space-between; }
+.btn-save {
+  padding: 12px 32px; border-radius: 10px; border: none;
+  background: var(--ink); color: #fff;
+  font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800;
+  cursor: pointer; transition: all 0.15s; letter-spacing: 0.3px;
+  display: flex; align-items: center; gap: 8px;
+}
+.btn-save:hover { background: var(--ink2); transform: translateY(-1px); box-shadow: var(--shadow); }
+.btn-clear {
+  background: none; border: none; color: var(--dim);
+  font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; cursor: pointer;
+}
+.btn-clear:hover { color: var(--ink); }
+
+/* TRADE CARDS */
+.trades-list { display: flex; flex-direction: column; gap: 12px; }
+.trade-card {
+  background: var(--surface); border-radius: 14px;
+  border: 1px solid var(--line); box-shadow: var(--shadow-sm);
+  overflow: hidden; transition: box-shadow 0.15s;
+  animation: cardIn 0.22s ease;
+}
+@keyframes cardIn { from { opacity:0; transform:translateY(-6px); } to { opacity:1; transform:translateY(0); } }
+.trade-card:hover { box-shadow: var(--shadow); }
+
+.trade-card-top { display: flex; align-items: stretch; border-bottom: 1px solid transparent; }
+.trade-card-top.has-body { border-bottom-color: var(--line2); }
+
+.result-stripe { width: 6px; flex-shrink: 0; }
+.rs-win  { background: var(--win); }
+.rs-loss { background: var(--loss); }
+.rs-be   { background: var(--be); }
+
+.trade-card-main {
+  flex: 1; padding: 14px 18px;
+  display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+}
+.tc-result {
+  font-family: 'Bebas Neue', sans-serif; font-size: 28px; letter-spacing: 1px; line-height: 1; min-width: 52px;
+}
+.tc-result.win  { color: var(--win); }
+.tc-result.loss { color: var(--loss); }
+.tc-result.be   { color: var(--be); }
+
+.tc-info { flex: 1; min-width: 120px; }
+.tc-pair { font-size: 18px; font-weight: 900; letter-spacing: -0.3px; }
+.tc-meta { font-size: 11px; color: var(--dim); margin-top: 2px; font-family: 'JetBrains Mono', monospace; }
+
+.tc-strategy-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; letter-spacing: 0.3px; }
+.badge-auto  { background: var(--auto-bg);  color: var(--auto); }
+.badge-btc   { background: var(--btc-bg);   color: var(--btc); }
+.badge-scalp { background: var(--scalp-bg); color: var(--scalp); }
+
+.tc-side-badge { padding: 4px 10px; border-radius: 20px; font-size: 11px; font-weight: 800; font-family: 'JetBrains Mono', monospace; }
+.sb-buy  { background: var(--win-bg);  color: var(--win); }
+.sb-sell { background: var(--loss-bg); color: var(--loss); }
+
+.tc-date { font-family: 'JetBrains Mono', monospace; font-size: 11px; color: var(--dim); text-align: right; min-width: 90px; }
+.tc-actions { display: flex; align-items: center; gap: 4px; padding-right: 14px; }
+.tc-btn {
+  background: none; border: none; cursor: pointer; color: var(--dim); font-size: 14px;
+  width: 32px; height: 32px; border-radius: 7px;
+  display: flex; align-items: center; justify-content: center; transition: all 0.15s;
+}
+.tc-btn:hover { background: var(--line2); color: var(--ink); }
+.tc-btn.del:hover { background: var(--loss-bg); color: var(--loss); }
+
+/* Card Body */
+.trade-card-body { display: none; padding: 16px 18px 18px 24px; }
+.trade-card-body.open { display: block; }
+.card-body-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+
+.notes-label {
+  font-size: 10px; letter-spacing: 2px; text-transform: uppercase;
+  color: var(--dim); font-family: 'JetBrains Mono', monospace;
+  font-weight: 700; margin-bottom: 8px; display: flex; align-items: center; gap: 6px;
+}
+.notes-text {
+  font-size: 13px; line-height: 1.7; color: var(--ink2); font-weight: 500;
+  background: var(--raised); border-radius: 9px;
+  padding: 10px 14px; border: 1px solid var(--line2); white-space: pre-wrap; min-height: 48px;
+}
+.lesson-text {
+  font-size: 13px; line-height: 1.7; color: var(--win); font-weight: 600;
+  background: var(--win-bg); border-radius: 9px;
+  padding: 10px 14px; border: 1px solid #c3e6d3; white-space: pre-wrap; min-height: 48px;
+}
+.no-content { color: var(--dim) !important; font-style: italic; font-size: 12px; font-weight: 500 !important; }
+
+.screenshots-row { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 14px; }
+.screenshot-item {
+  border-radius: 9px; overflow: hidden; border: 1px solid var(--line);
+  cursor: pointer; transition: transform 0.15s; width: 140px; height: 88px;
+}
+.screenshot-item:hover { transform: scale(1.04); box-shadow: var(--shadow); }
+.screenshot-item img { width: 100%; height: 100%; object-fit: cover; }
+
+/* LIGHTBOX */
+.lightbox {
+  display: none; position: fixed; inset: 0; z-index: 900;
+  background: rgba(0,0,0,0.92); align-items: center; justify-content: center; cursor: pointer;
+}
+.lightbox.show { display: flex; }
+.lightbox img { max-width: 90vw; max-height: 90vh; border-radius: 8px; box-shadow: var(--shadow-lg); cursor: default; }
+.lightbox-close {
+  position: absolute; top: 20px; right: 24px; color: #fff; font-size: 20px; cursor: pointer;
+  background: rgba(255,255,255,0.1); border: none; width: 40px; height: 40px;
+  border-radius: 50%; display: flex; align-items: center; justify-content: center;
+}
+
+/* FILTER BAR */
+.filter-bar { display: flex; gap: 8px; margin-bottom: 16px; flex-wrap: wrap; align-items: center; }
+.filt {
+  padding: 7px 14px; border-radius: 8px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink3);
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700;
+  cursor: pointer; transition: all 0.15s;
+}
+.filt:hover { border-color: var(--ink3); color: var(--ink); }
+.filt.on { background: var(--ink); border-color: var(--ink); color: #fff; }
+.filt-select {
+  padding: 7px 12px; border-radius: 8px; border: 1.5px solid var(--line);
+  background: var(--surface); color: var(--ink3);
+  font-family: 'Nunito', sans-serif; font-size: 12px; font-weight: 700; cursor: pointer; outline: none;
+}
+
+/* SECTION HEADER */
+.section-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+.section-title { font-size: 13px; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--ink3); }
+
+/* EMPTY STATE */
+.empty-state { text-align: center; padding: 64px 20px; color: var(--dim); }
+.empty-big { font-size: 48px; margin-bottom: 12px; }
+.empty-title { font-size: 16px; font-weight: 800; color: var(--ink3); }
+.empty-sub { font-size: 13px; margin-top: 4px; }
+
+/* TOAST */
+.toast-wrap { position: fixed; bottom: 24px; right: 24px; z-index: 999; display: flex; flex-direction: column; gap: 8px; pointer-events: none; }
+.toast {
+  background: var(--ink); color: #fff; padding: 11px 18px; border-radius: 10px;
+  font-size: 13px; font-weight: 700; box-shadow: var(--shadow-lg);
+  display: flex; align-items: center; gap: 8px;
+  animation: toastSlide 0.25s ease; pointer-events: auto;
+}
+@keyframes toastSlide { from { transform: translateX(30px); opacity: 0; } }
+.toast .dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.toast.t-win .dot  { background: var(--win-mid); }
+.toast.t-loss .dot { background: var(--loss-mid); }
+.toast.t-be .dot   { background: var(--be-mid); }
+.toast.t-del .dot  { background: var(--dim); }
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .streak-hero { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .hero-streak-col { border-left: none; border-top: 1px solid rgba(255,255,255,0.08); padding-left: 0; padding-top: 16px; grid-column: 1/-1; }
+  .fgrid-3, .fgrid-2 { grid-template-columns: 1fr; }
+  .card-body-grid { grid-template-columns: 1fr; }
+  .topbar-center { display: none; }
+  .page { padding: 20px 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-brand">
+    <div class="brand-badge">TJ</div>
+    <div class="brand-divider"></div>
+    <div class="brand-sub">TRADE JOURNAL</div>
+  </div>
+  <div class="topbar-center">
+    <button class="topbar-tab active" onclick="showPage('home', this)">📋 All Trades</button>
+    <button class="topbar-tab" onclick="showPage('auto', this)">🤖 Automated</button>
+    <button class="topbar-tab" onclick="showPage('btc', this)">₿ BTC Manual</button>
+    <button class="topbar-tab" onclick="showPage('scalp', this)">⚡ Scalping</button>
+  </div>
+  <div class="topbar-right">
+    <span id="live-date"></span>&nbsp;|&nbsp;<span id="live-clock"></span>
+  </div>
+</div>
+
+<!-- HOME PAGE -->
+<div class="page active" id="page-home">
+
+  <!-- STREAK HERO -->
+  <div class="streak-hero">
+    <div class="hero-stat" style="padding-left:0;">
+      <div class="hero-label">Win Rate</div>
+      <div class="hero-value" id="h-winrate">—</div>
+      <div class="hero-detail" id="h-wr-detail">No trades yet</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-label">Current Streak</div>
+      <div class="hero-value" id="h-streak">—</div>
+      <div class="hero-detail" id="h-streak-detail">—</div>
+    </div>
+    <div class="hero-stat">
+      <div class="hero-label">Total Logged</div>
+      <div class="hero-value" id="h-total" style="color:rgba(255,255,255,0.55);">0</div>
+      <div class="hero-detail" id="h-wlb">0W · 0L · 0BE</div>
+    </div>
+    <div class="hero-streak-col">
+      <div class="streak-dots-label">Last 20 trades</div>
+      <div class="streak-dots" id="streak-dots"></div>
+    </div>
+  </div>
+
+  <!-- LOG FORM -->
+  <div class="log-card">
+    <div class="log-card-header" onclick="toggleForm()">
+      <div class="log-card-header-left">
+        <span style="font-size:18px;">➕</span>
+        <span class="log-card-title">Log a Trade</span>
+      </div>
+      <i class="fas fa-chevron-up" id="form-chevron" style="color:var(--dim); transition:transform 0.2s;"></i>
+    </div>
+    <div class="log-card-body" id="log-form-body">
+
+      <!-- Strategy -->
+      <div class="strategy-picker">
+        <div class="spick active-auto" onclick="pickStrategy('Automated', this)">
+          <div class="spick-icon">🤖</div><div class="spick-label">Automated</div>
+        </div>
+        <div class="spick" onclick="pickStrategy('BTC Manual', this)">
+          <div class="spick-icon">₿</div><div class="spick-label">BTC Manual</div>
+        </div>
+        <div class="spick" onclick="pickStrategy('Scalping', this)">
+          <div class="spick-icon">⚡</div><div class="spick-label">Scalping</div>
+        </div>
+      </div>
+
+      <!-- Result -->
+      <div class="result-picker">
+        <div class="rpick" onclick="pickResult('WIN', this)">✓ &nbsp;WIN</div>
+        <div class="rpick" onclick="pickResult('LOSS', this)">✗ &nbsp;LOSS</div>
+        <div class="rpick" onclick="pickResult('BE', this)">– &nbsp;BREAK EVEN</div>
+      </div>
+
+      <!-- Row 1 -->
+      <div class="fgrid fgrid-3">
+        <div class="fgroup">
+          <label>Asset / Pair</label>
+          <input type="text" class="finput" id="f-pair" placeholder="e.g. BTC/USDT" autocomplete="off">
+        </div>
+        <div class="fgroup">
+          <label>Direction</label>
+          <select class="finput" id="f-side">
+            <option value="BUY / LONG">BUY / LONG</option>
+            <option value="SELL / SHORT">SELL / SHORT</option>
+          </select>
+        </div>
+        <div class="fgroup">
+          <label>Date &amp; Time</label>
+          <input type="datetime-local" class="finput" id="f-datetime">
+        </div>
+      </div>
+
+      <!-- Screenshot Upload -->
+      <div class="screenshot-preview" id="screenshot-preview" style="display:none;"></div>
+      <div class="upload-zone" id="upload-zone">
+        <input type="file" id="screenshot-input" accept="image/*" multiple onchange="handleImages(this.files)">
+        <div class="upload-icon"><i class="fas fa-image"></i></div>
+        <div class="upload-text">Drop chart screenshots here</div>
+        <div class="upload-sub">or click to browse · PNG, JPG, WEBP</div>
+      </div>
+
+      <!-- Notes + Lesson -->
+      <div class="fgrid fgrid-2">
+        <div class="fgroup">
+          <label><i class="fas fa-pencil-alt"></i>&nbsp; Setup Notes</label>
+          <textarea class="finput" id="f-notes" placeholder="What was the setup? Why did you enter? What did the chart look like?"></textarea>
+        </div>
+        <div class="fgroup">
+          <label><i class="fas fa-lightbulb"></i>&nbsp; Lesson Learned</label>
+          <textarea class="finput" id="f-lesson" placeholder="What did this trade teach you? What would you do differently next time?"></textarea>
+        </div>
+      </div>
+
+      <div class="form-footer">
+        <div style="display:flex; align-items:center; gap:12px;">
+          <button class="btn-save" onclick="logTrade()"><i class="fas fa-save"></i>&nbsp; Save Trade</button>
+          <button class="btn-clear" onclick="resetForm()">Clear</button>
+        </div>
+        <div style="font-size:12px; color:var(--dim); font-family:'JetBrains Mono',monospace;" id="saved-count"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FILTER -->
+  <div class="filter-bar">
+    <button class="filt on" onclick="setFilter('all', this)">All</button>
+    <button class="filt" onclick="setFilter('WIN', this)">✓ Wins</button>
+    <button class="filt" onclick="setFilter('LOSS', this)">✗ Losses</button>
+    <button class="filt" onclick="setFilter('BE', this)">– BE</button>
+    <select class="filt-select" id="strat-filter" onchange="renderTrades()">
+      <option value="">All Strategies</option>
+      <option value="Automated">🤖 Automated</option>
+      <option value="BTC Manual">₿ BTC Manual</option>
+      <option value="Scalping">⚡ Scalping</option>
+    </select>
+  </div>
+
+  <div class="section-header">
+    <div class="section-title" id="list-label">All Trades — Newest First</div>
+  </div>
+
+  <div class="trades-list" id="trades-list"></div>
+  <div id="empty-state" class="empty-state" style="display:none;">
+    <div class="empty-big">📋</div>
+    <div class="empty-title">No trades logged yet</div>
+    <div class="empty-sub">Use the form above to record your first trade</div>
+  </div>
+</div>
+
+<!-- STRATEGY PAGES -->
+<div class="page" id="page-auto"></div>
+<div class="page" id="page-btc"></div>
+<div class="page" id="page-scalp"></div>
+
+<!-- LIGHTBOX -->
+<div class="lightbox" id="lightbox" onclick="closeLightbox(event)">
+  <button class="lightbox-close"><i class="fas fa-times"></i></button>
+  <img id="lightbox-img" src="" alt="Chart screenshot">
+</div>
+
+<!-- TOASTS -->
+<div class="toast-wrap" id="toast-wrap"></div>
+
+<script>
+// ════════════════════════════════
+// STORAGE
+// ════════════════════════════════
+const KEY = 'tj_v4';
+function load() { try { return JSON.parse(localStorage.getItem(KEY)) || []; } catch { return []; } }
+function save() { localStorage.setItem(KEY, JSON.stringify(trades)); }
+let trades = load();
+
+// ════════════════════════════════
+// CLOCK
+// ════════════════════════════════
+function tick() {
+  const n = new Date();
+  document.getElementById('live-date').textContent = n.toLocaleDateString('en-US', { weekday:'short', month:'short', day:'numeric' });
+  document.getElementById('live-clock').textContent = n.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit', second:'2-digit' });
+}
+tick(); setInterval(tick, 1000);
+
+// Set default datetime
+(function(){
+  const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+  document.getElementById('f-datetime').value = n.toISOString().slice(0,16);
+})();
+
+// ════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════
+function showPage(id, btn) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.topbar-tab').forEach(b => b.classList.remove('active'));
+  document.getElementById('page-' + id).classList.add('active');
+  btn.classList.add('active');
+  if (id === 'auto')  renderStratPage('auto',  'Automated',  '🤖');
+  if (id === 'btc')   renderStratPage('btc',   'BTC Manual', '₿');
+  if (id === 'scalp') renderStratPage('scalp', 'Scalping',   '⚡');
+  if (id === 'home')  { renderTrades(); refreshHero(); }
+}
+
+// ════════════════════════════════
+// FORM STATE
+// ════════════════════════════════
+let fStrategy = 'Automated';
+let fResult   = '';
+let fImages   = [];
+let formOpen  = true;
+
+function toggleForm() {
+  formOpen = !formOpen;
+  document.getElementById('log-form-body').style.display = formOpen ? 'block' : 'none';
+  document.getElementById('form-chevron').style.transform = formOpen ? '' : 'rotate(180deg)';
+}
+
+function pickStrategy(s, el) {
+  fStrategy = s;
+  document.querySelectorAll('.spick').forEach(x => x.className = 'spick');
+  el.classList.add(s === 'Automated' ? 'active-auto' : s === 'BTC Manual' ? 'active-btc' : 'active-scalp');
+}
+
+function pickResult(r, el) {
+  fResult = r;
+  document.querySelectorAll('.rpick').forEach(x => x.className = 'rpick');
+  el.classList.add(r === 'WIN' ? 'active-win' : r === 'LOSS' ? 'active-loss' : 'active-be');
+}
+
+// ════════════════════════════════
+// IMAGES
+// ════════════════════════════════
+function handleImages(files) {
+  Array.from(files).forEach(file => {
+    const reader = new FileReader();
+    reader.onload = e => { fImages.push({ name: file.name, dataUrl: e.target.result }); renderPreview(); };
+    reader.readAsDataURL(file);
+  });
+}
+
+function renderPreview() {
+  const p = document.getElementById('screenshot-preview');
+  if (!fImages.length) { p.style.display = 'none'; p.innerHTML = ''; return; }
+  p.style.display = 'grid';
+  p.innerHTML = fImages.map((img, i) => `
+    <div class="screenshot-thumb">
+      <img src="${img.dataUrl}" alt="${img.name}" onclick="openLightbox('${img.dataUrl}')">
+      <button class="del-img" onclick="removeImg(${i}, event)"><i class="fas fa-times"></i></button>
+    </div>`).join('');
+}
+
+function removeImg(i, e) { e.stopPropagation(); fImages.splice(i, 1); renderPreview(); }
+
+const uz = document.getElementById('upload-zone');
+uz.addEventListener('dragover', e => { e.preventDefault(); uz.classList.add('drag-over'); });
+uz.addEventListener('dragleave', () => uz.classList.remove('drag-over'));
+uz.addEventListener('drop', e => { e.preventDefault(); uz.classList.remove('drag-over'); handleImages(e.dataTransfer.files); });
+
+// ════════════════════════════════
+// LOG TRADE
+// ════════════════════════════════
+function logTrade() {
+  const pair = document.getElementById('f-pair').value.trim().toUpperCase();
+  const dt   = document.getElementById('f-datetime').value;
+  if (!pair)    { toast('Enter an asset / pair', 'del'); return; }
+  if (!fResult) { toast('Select WIN, LOSS, or BE', 'del'); return; }
+  if (!dt)      { toast('Set a date and time', 'del'); return; }
+
+  const trade = {
+    id: Date.now(),
+    datetime: dt,
+    strategy: fStrategy,
+    pair,
+    side:   document.getElementById('f-side').value,
+    result: fResult,
+    notes:  document.getElementById('f-notes').value.trim(),
+    lesson: document.getElementById('f-lesson').value.trim(),
+    images: [...fImages],
+  };
+
+  trades.unshift(trade);
+  save();
+  refreshHero();
+  renderTrades();
+  resetForm();
+  toast(`${pair} — ${fResult} saved`, fResult === 'WIN' ? 'win' : fResult === 'LOSS' ? 'loss' : 'be');
+}
+
+function resetForm() {
+  ['f-pair','f-notes','f-lesson'].forEach(id => document.getElementById(id).value = '');
+  document.getElementById('f-side').value = 'BUY / LONG';
+  document.getElementById('screenshot-input').value = '';
+  document.querySelectorAll('.rpick').forEach(x => x.className = 'rpick');
+  fResult = ''; fImages = []; renderPreview();
+  const n = new Date(); n.setMinutes(n.getMinutes() - n.getTimezoneOffset());
+  document.getElementById('f-datetime').value = n.toISOString().slice(0,16);
+}
+
+// ════════════════════════════════
+// STATS
+// ════════════════════════════════
+function calcStats(list) {
+  const wins   = list.filter(t => t.result === 'WIN').length;
+  const losses = list.filter(t => t.result === 'LOSS').length;
+  const be     = list.filter(t => t.result === 'BE').length;
+  const decided = wins + losses;
+  const winrate = decided > 0 ? (wins / decided * 100) : null;
+
+  let streak = 0, streakType = '';
+  for (const t of list) {
+    if (t.result === 'BE') continue;
+    if (!streakType) { streak = 1; streakType = t.result; }
+    else if (t.result === streakType) streak++;
+    else break;
+  }
+
+  let maxW = 0, cur = 0;
+  [...list].reverse().forEach(t => {
+    if (t.result === 'WIN') { cur++; maxW = Math.max(maxW, cur); }
+    else if (t.result === 'LOSS') cur = 0;
+  });
+
+  return { wins, losses, be, total: list.length, winrate, streak, streakType, maxW };
+}
+
+// ════════════════════════════════
+// HERO
+// ════════════════════════════════
+function refreshHero() {
+  const s = calcStats(trades);
+
+  const wrEl = document.getElementById('h-winrate');
+  if (s.winrate !== null) {
+    wrEl.textContent = Math.round(s.winrate) + '%';
+    wrEl.className   = 'hero-value ' + (s.winrate >= 50 ? 'win-color' : 'loss-color');
+  } else { wrEl.textContent = '—'; wrEl.className = 'hero-value'; }
+  document.getElementById('h-wr-detail').textContent = `${s.wins}W of ${s.wins + s.losses} decided`;
+
+  const stEl = document.getElementById('h-streak');
+  if (s.streak > 0) {
+    stEl.textContent = s.streak + (s.streakType === 'WIN' ? 'W' : 'L');
+    stEl.className   = 'hero-value ' + (s.streakType === 'WIN' ? 'win-color' : 'loss-color');
+    document.getElementById('h-streak-detail').textContent =
+      s.streakType === 'WIN' ? `🔥 On fire! Best: ${s.maxW}W` : `⚠️ Losing streak — review your trades`;
+  } else {
+    stEl.textContent = '—'; stEl.className = 'hero-value';
+    document.getElementById('h-streak-detail').textContent = 'No streak yet';
+  }
+
+  document.getElementById('h-total').textContent = s.total;
+  document.getElementById('h-wlb').textContent   = `${s.wins}W · ${s.losses}L · ${s.be}BE`;
+
+  const dots = document.getElementById('streak-dots');
+  const last20 = trades.slice(0, 20);
+  const filled  = last20.map(t => `<div class="sdot ${t.result === 'WIN' ? 'W' : t.result === 'LOSS' ? 'L' : 'B'}" title="${t.pair} — ${t.result}">${t.result[0]}</div>`);
+  const empties = Array(Math.max(0, 20 - last20.length)).fill(`<div class="sdot empty"></div>`);
+  dots.innerHTML = [...filled, ...empties].join('');
+
+  document.getElementById('saved-count').textContent = trades.length + ' trade' + (trades.length !== 1 ? 's' : '') + ' saved';
+}
+
+// ════════════════════════════════
+// FILTER
+// ════════════════════════════════
+let activeFilter = 'all';
+function setFilter(f, el) {
+  activeFilter = f;
+  document.querySelectorAll('.filt').forEach(b => b.classList.remove('on'));
+  el.classList.add('on');
+  renderTrades();
+}
+
+// ════════════════════════════════
+// RENDER TRADES
+// ════════════════════════════════
+function renderTrades(list, containerId, emptyId) {
+  list        = list        !== undefined ? list : trades;
+  containerId = containerId || 'trades-list';
+  emptyId     = emptyId     || 'empty-state';
+
+  if (containerId === 'trades-list') {
+    const sf = document.getElementById('strat-filter').value;
+    if (activeFilter !== 'all') list = list.filter(t => t.result === activeFilter);
+    if (sf) list = list.filter(t => t.strategy === sf);
+    const res   = activeFilter === 'all' ? 'All Trades' : activeFilter === 'WIN' ? 'Wins' : activeFilter === 'LOSS' ? 'Losses' : 'Break Even';
+    const sfLbl = sf ? ' — ' + sf : '';
+    const lbl = document.getElementById('list-label');
+    if (lbl) lbl.textContent = res + sfLbl + ' — Newest First';
+  }
+
+  const container = document.getElementById(containerId);
+  const empty     = document.getElementById(emptyId);
+
+  if (!list || list.length === 0) {
+    if (container) container.innerHTML = '';
+    if (empty) empty.style.display = 'block';
+    return;
+  }
+  if (empty) empty.style.display = 'none';
+  if (container) container.innerHTML = list.map(t => buildCard(t)).join('');
+}
+
+function buildCard(t) {
+  const rs  = t.result === 'WIN' ? 'rs-win' : t.result === 'LOSS' ? 'rs-loss' : 'rs-be';
+  const tc  = t.result === 'WIN' ? 'win'    : t.result === 'LOSS' ? 'loss'    : 'be';
+  const sb  = t.side.startsWith('BUY') ? 'sb-buy' : 'sb-sell';
+  const stb = t.strategy === 'Automated' ? 'badge-auto' : t.strategy === 'BTC Manual' ? 'badge-btc' : 'badge-scalp';
+  const ico = t.strategy === 'Automated' ? '🤖' : t.strategy === 'BTC Manual' ? '₿' : '⚡';
+
+  const dt  = new Date(t.datetime);
+  const dStr = dt.toLocaleDateString('en-US', { month:'short', day:'numeric', year:'numeric' });
+  const tStr = dt.toLocaleTimeString('en-US', { hour:'2-digit', minute:'2-digit' });
+
+  const hasBody   = t.notes || t.lesson || (t.images && t.images.length > 0);
+  const imgCount  = t.images ? t.images.length : 0;
+
+  const screenshotHTML = imgCount > 0 ? `
+    <div style="margin-top:14px;">
+      <div class="notes-label"><i class="fas fa-image"></i>&nbsp;Chart Screenshots (${imgCount})</div>
+      <div class="screenshots-row">
+        ${t.images.map((img, i) => `
+          <div class="screenshot-item" onclick="openLightbox('${img.dataUrl}')">
+            <img src="${img.dataUrl}" alt="Chart ${i+1}" loading="lazy">
+          </div>`).join('')}
+      </div>
+    </div>` : '';
+
+  return `
+  <div class="trade-card" id="card-${t.id}">
+    <div class="trade-card-top${hasBody ? ' has-body' : ''}">
+      <div class="result-stripe ${rs}"></div>
+      <div class="trade-card-main">
+        <div class="tc-result ${tc}">${t.result === 'BE' ? 'BE' : t.result}</div>
+        <div class="tc-info">
+          <div class="tc-pair">${t.pair}</div>
+          <div class="tc-meta">${t.strategy}</div>
+        </div>
+        <span class="tc-side-badge ${sb}">${t.side}</span>
+        <span class="tc-strategy-badge ${stb}">${ico} ${t.strategy}</span>
+        ${imgCount > 0 ? `<span style="font-size:11px; color:var(--dim); font-family:'JetBrains Mono',monospace;"><i class="fas fa-image"></i> ${imgCount}</span>` : ''}
+        <div class="tc-date">${dStr}<br>${tStr}</div>
+      </div>
+      <div class="tc-actions">
+        ${hasBody ? `<button class="tc-btn" onclick="toggleCard(${t.id})" title="View notes &amp; screenshots"><i class="fas fa-chevron-down" id="chev-${t.id}" style="transition:transform 0.2s;"></i></button>` : ''}
+        <button class="tc-btn del" onclick="deleteTrade(${t.id})" title="Delete"><i class="fas fa-trash-alt"></i></button>
+      </div>
+    </div>
+    ${hasBody ? `
+    <div class="trade-card-body" id="body-${t.id}">
+      <div class="card-body-grid">
+        <div>
+          <div class="notes-label"><i class="fas fa-pencil-alt"></i>&nbsp;Setup Notes</div>
+          ${t.notes
+            ? `<div class="notes-text">${esc(t.notes)}</div>`
+            : `<div class="notes-text no-content">No setup notes recorded.</div>`}
+        </div>
+        <div>
+          <div class="notes-label" style="color:var(--win);"><i class="fas fa-lightbulb"></i>&nbsp;Lesson Learned</div>
+          ${t.lesson
+            ? `<div class="lesson-text">${esc(t.lesson)}</div>`
+            : `<div class="notes-text no-content">No lesson recorded.</div>`}
+        </div>
+      </div>
+      ${screenshotHTML}
+    </div>` : ''}
+  </div>`;
+}
+
+function esc(s) {
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/\n/g,'<br>');
+}
+
+function toggleCard(id) {
+  const body = document.getElementById('body-' + id);
+  const chev = document.getElementById('chev-' + id);
+  const open = body.classList.toggle('open');
+  if (chev) chev.style.transform = open ? 'rotate(180deg)' : '';
+}
+
+// ════════════════════════════════
+// DELETE
+// ════════════════════════════════
+function deleteTrade(id) {
+  if (!confirm('Remove this trade from your journal?')) return;
+  trades = trades.filter(t => t.id !== id);
+  save(); refreshHero(); renderTrades();
+  toast('Trade removed', 'del');
+}
+
+// ════════════════════════════════
+// STRATEGY PAGES
+// ════════════════════════════════
+function renderStratPage(pid, stratName, icon) {
+  const el   = document.getElementById('page-' + pid);
+  const list = trades.filter(t => t.strategy === stratName);
+  const s    = calcStats(list);
+
+  const wrC  = s.winrate !== null ? (s.winrate >= 50 ? 'var(--win-mid)' : 'var(--loss-mid)') : 'rgba(255,255,255,0.4)';
+  const stC  = s.streak > 0 ? (s.streakType === 'WIN' ? 'var(--win-mid)' : 'var(--loss-mid)') : 'rgba(255,255,255,0.4)';
+
+  const last20 = list.slice(0, 20);
+  const dotsHtml = [
+    ...last20.map(t => `<div class="sdot ${t.result === 'WIN' ? 'W' : t.result === 'LOSS' ? 'L' : 'B'}" title="${t.pair} — ${t.result}">${t.result[0]}</div>`),
+    ...Array(Math.max(0, 20 - last20.length)).fill(`<div class="sdot empty"></div>`)
+  ].join('');
+
+  el.innerHTML = `
+    <div class="streak-hero" style="margin-bottom:24px;">
+      <div class="hero-stat" style="padding-left:0;">
+        <div class="hero-label">${icon} Win Rate</div>
+        <div class="hero-value" style="color:${wrC};">${s.winrate !== null ? Math.round(s.winrate) + '%' : '—'}</div>
+        <div class="hero-detail">${s.wins}W of ${s.wins + s.losses} decided</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-label">Current Streak</div>
+        <div class="hero-value" style="color:${stC};">${s.streak > 0 ? s.streak + (s.streakType === 'WIN' ? 'W' : 'L') : '—'}</div>
+        <div class="hero-detail">${s.streak > 0 ? (s.streakType === 'WIN' ? '🔥 Winning' : '⚠️ Losing') : 'No streak'}</div>
+      </div>
+      <div class="hero-stat">
+        <div class="hero-label">Total Logged</div>
+        <div class="hero-value" style="color:rgba(255,255,255,0.55);">${s.total}</div>
+        <div class="hero-detail">${s.wins}W · ${s.losses}L · ${s.be}BE</div>
+      </div>
+      <div class="hero-streak-col">
+        <div class="streak-dots-label">Last 20 trades</div>
+        <div class="streak-dots">${dotsHtml}</div>
+      </div>
+    </div>
+
+    <div class="section-header">
+      <div class="section-title">${icon} ${stratName} — Newest First</div>
+    </div>
+    <div class="trades-list" id="sl-${pid}"></div>
+    <div id="se-${pid}" class="empty-state" style="display:none;">
+      <div class="empty-big">${icon}</div>
+      <div class="empty-title">No ${stratName} trades logged yet</div>
+      <div class="empty-sub">Switch to the All Trades tab and log a trade</div>
+    </div>
+  `;
+  renderTrades(list, 'sl-' + pid, 'se-' + pid);
+}
+
+// ════════════════════════════════
+// LIGHTBOX
+// ════════════════════════════════
+function openLightbox(src) {
+  document.getElementById('lightbox-img').src = src;
+  document.getElementById('lightbox').classList.add('show');
+}
+function closeLightbox(e) {
+  if (!e || e.target !== document.getElementById('lightbox-img'))
+    document.getElementById('lightbox').classList.remove('show');
+}
+document.querySelector('.lightbox-close').addEventListener('click', () => document.getElementById('lightbox').classList.remove('show'));
+document.addEventListener('keydown', e => { if (e.key === 'Escape') document.getElementById('lightbox').classList.remove('show'); });
+
+// ════════════════════════════════
+// TOAST
+// ════════════════════════════════
+function toast(msg, type) {
+  const wrap = document.getElementById('toast-wrap');
+  const el   = document.createElement('div');
+  el.className = 'toast t-' + (type || 'win');
+  el.innerHTML = `<div class="dot"></div>${msg}`;
+  wrap.appendChild(el);
+  setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2600);
+}
+
+// ════════════════════════════════
+// INIT
+// ════════════════════════════════
+refreshHero();
+renderTrades();
+</script>
+</body>
+</html>
